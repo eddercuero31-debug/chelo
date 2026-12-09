@@ -1,0 +1,57 @@
+---
+import { Icon } from 'astro-icon/components';
+import CheloTomando from '~/components/CheloTomando.astro';
+import { tienda } from '~/data/tienda';
+
+const tel = tienda.whatsapp;
+const telBonito = `+${tel.slice(0, 3)} ${tel.slice(3, 5)} ${tel.slice(5, 8)} ${tel.slice(8)}`;
+const waUrl = `https://wa.me/${tel}?text=${encodeURIComponent('¡Hola Black Cheladas! Quiero más información.')}`;
+
+const redes = [
+  { id: 'instagram', nombre: 'Instagram', icono: 'tabler:brand-instagram', url: tienda.redes.instagram },
+  { id: 'tiktok', nombre: 'TikTok', icono: 'tabler:brand-tiktok', url: tienda.redes.tiktok },
+  { id: 'facebook', nombre: 'Facebook', icono: 'tabler:brand-facebook', url: tienda.redes.facebook },
+].filter((r) => r.url && r.url.trim() !== '');
+---
+
+<section id="contacto" class="relative bg-brand text-white scroll-mt-16 on-red">
+  <div class="mx-auto max-w-5xl px-4 md:px-6 py-14 md:py-20 grid gap-8 md:grid-cols-[auto_1fr] items-center" data-reveal-stagger>
+    <CheloTomando class="w-32 md:w-52 h-auto mx-auto drop-shadow-[0_8px_0_rgba(2,3,4,0.25)]" data-reveal />
+    <div class="text-center md:text-left" data-reveal>
+      <h2 class="font-display text-4xl md:text-5xl">Hablemos por WhatsApp</h2>
+      <p class="mt-3 text-lg font-semibold">
+        Pide, pregunta por tu entrega o coordina el retiro. Te respondemos por ahí.
+      </p>
+      <div class="mt-6 flex flex-col sm:flex-row gap-3 items-center md:items-start justify-center md:justify-start">
+        <a href={waUrl} target="_blank" rel="noopener noreferrer" class="btn wa-wiggle text-lg px-8 py-4">
+          <Icon name="tabler:brand-whatsapp" class="w-6 h-6" aria-hidden="true" />
+          Escríbenos al {telBonito}
+        </a>
+      </div>
+      <p class="mt-5 inline-flex items-center gap-2 font-bold">
+        <Icon name="tabler:map-pin" class="w-5 h-5" aria-hidden="true" />
+        {tienda.ciudad}
+      </p>
+
+      {
+        redes.length > 0 && (
+          <ul class="mt-5 flex gap-3 justify-center md:justify-start" aria-label="Redes sociales">
+            {redes.map((r) => (
+              <li>
+                <a
+                  href={r.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-grid place-items-center w-12 h-12 rounded-full bg-white text-tinta border-2 border-tinta hover:bg-arena"
+                  aria-label={r.nombre}
+                >
+                  <Icon name={r.icono} class="w-6 h-6" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</section>

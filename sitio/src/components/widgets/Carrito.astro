@@ -1,0 +1,719 @@
+---
+import { Icon } from 'astro-icon/components';
+import { tienda } from '~/data/tienda';
+---
+
+<!-- Fondo oscuro -->
+<div id="carrito-fondo" class="fixed inset-0 z-50 bg-tinta/60 opacity-0 pointer-events-none" hidden></div>
+
+<!-- Panel lateral del carrito -->
+<aside
+  id="carrito"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="carrito-titulo"
+  tabindex="-1"
+  hidden
+  class="fixed top-0 right-0 z-[60] h-dvh w-full max-w-md bg-crema text-tinta border-l-[3px] border-tinta shadow-2xl flex flex-col translate-x-full"
+>
+  <div class="flex items-center justify-between gap-3 px-5 py-4 bg-brand text-white border-b-[3px] border-tinta on-red">
+    <h2 id="carrito-titulo" class="font-display text-3xl leading-none">Tu carrito</h2>
+    <button
+      type="button"
+      data-cerrar-carrito
+      class="inline-grid place-items-center w-11 h-11 rounded-full border-2 border-white/80 hover:bg-white/15"
+      aria-label="Cerrar carrito"
+    >
+      <Icon name="tabler:x" class="w-6 h-6" aria-hidden="true" />
+    </button>
+  </div>
+
+  <div class="flex-1 overflow-y-auto px-5 py-4">
+    <!-- Vacío -->
+    <div id="carrito-vacio" class="text-center py-10">
+      <Icon name="tabler:shopping-cart-off" class="w-14 h-14 mx-auto text-tostado" aria-hidden="true" />
+      <p class="mt-3 font-display text-2xl text-vino-dark">Tu carrito está vacío</p>
+      <p class="mt-1 text-muted font-semibold">Elige tu sabor y añade tus Cheladas.</p>
+      <a href="#productos" data-cerrar-carrito class="btn-primary mt-5">Ver productos</a>
+    </div>
+
+    <!-- Con productos -->
+    <div id="carrito-lleno" hidden>
+      <ul id="carrito-lineas" class="grid gap-3"></ul>
+
+      <div class="mt-4 pt-4 border-t-2 border-tinta/20">
+        <p class="flex items-baseline justify-between font-extrabold text-xl">
+          <span>Total</span>
+          <span id="carrito-total" class="font-display text-3xl text-vino">$0,00</span>
+        </p>
+        <p class="mt-1 text-sm font-semibold text-muted">Envío se confirma por WhatsApp.</p>
+        <p class="mt-1 text-sm font-bold text-vino-dark">{tienda.avisoCorto}</p>
+      </div>
+
+      <form id="carrito-form" novalidate class="mt-5 grid gap-4" autocomplete="on">
+        <div>
+          <label for="f-nombre" class="block font-extrabold text-sm uppercase tracking-wide">Nombre *</label>
+          <input
+            id="f-nombre"
+            name="nombre"
+            type="text"
+            autocomplete="name"
+            maxlength="60"
+            required
+            aria-describedby="e-nombre"
+            class="mt-1 w-full rounded-xl border-2 border-tinta bg-white px-4 py-3 font-semibold"
+          />
+          <p id="e-nombre" class="mt-1 text-sm font-bold text-brand-dark" role="alert"></p>
+        </div>
+
+        <fieldset aria-describedby="e-entrega">
+          <legend class="block font-extrabold text-sm uppercase tracking-wide">Entrega *</legend>
+          <div class="mt-1 grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="entrega" value="domicilio" class="peer sr-only" />
+              <span class="block text-center rounded-xl border-2 border-tinta bg-white px-3 py-3 font-extrabold peer-checked:bg-vino-dark peer-checked:text-white peer-focus-visible:outline-[3px] peer-focus-visible:outline-tinta peer-focus-visible:shadow-[0_0_0_6px_#e89604]">Domicilio en Manta</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="entrega" value="retiro" class="peer sr-only" />
+              <span class="block text-center rounded-xl border-2 border-tinta bg-white px-3 py-3 font-extrabold peer-checked:bg-vino-dark peer-checked:text-white peer-focus-visible:outline-[3px] peer-focus-visible:outline-tinta peer-focus-visible:shadow-[0_0_0_6px_#e89604]">Retiro</span>
+            </label>
+          </div>
+          <p id="e-entrega" class="mt-1 text-sm font-bold text-brand-dark" role="alert"></p>
+          <p id="n-retiro" class="mt-1 text-sm font-semibold text-muted" hidden>El punto de retiro se coordina por WhatsApp.</p>
+        </fieldset>
+
+        <div id="bloque-domicilio" hidden class="grid gap-4">
+          <div>
+            <label for="f-barrio" class="block font-extrabold text-sm uppercase tracking-wide">Barrio o sector *</label>
+            <input
+              id="f-barrio"
+              name="barrio"
+              type="text"
+              maxlength="80"
+              autocomplete="address-level3"
+              aria-describedby="e-barrio"
+              class="mt-1 w-full rounded-xl border-2 border-tinta bg-white px-4 py-3 font-semibold"
+            />
+            <p id="e-barrio" class="mt-1 text-sm font-bold text-brand-dark" role="alert"></p>
+          </div>
+          <div>
+            <label for="f-ref" class="block font-extrabold text-sm uppercase tracking-wide">
+              Referencia <span class="normal-case font-semibold text-muted">(opcional)</span>
+            </label>
+            <input
+              id="f-ref"
+              name="referencia"
+              type="text"
+              maxlength="120"
+              placeholder="Ej.: frente al parque, casa azul"
+              class="mt-1 w-full rounded-xl border-2 border-tinta bg-white px-4 py-3 font-semibold"
+            />
+          </div>
+        </div>
+
+        <fieldset aria-describedby="e-pago">
+          <legend class="block font-extrabold text-sm uppercase tracking-wide">Pago *</legend>
+          <div class="mt-1 grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="pago" value="Efectivo" class="peer sr-only" />
+              <span class="block text-center rounded-xl border-2 border-tinta bg-white px-3 py-3 font-extrabold peer-checked:bg-vino-dark peer-checked:text-white peer-focus-visible:outline-[3px] peer-focus-visible:outline-tinta peer-focus-visible:shadow-[0_0_0_6px_#e89604]">Efectivo</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="pago" value="Transferencia" class="peer sr-only" />
+              <span class="block text-center rounded-xl border-2 border-tinta bg-white px-3 py-3 font-extrabold peer-checked:bg-vino-dark peer-checked:text-white peer-focus-visible:outline-[3px] peer-focus-visible:outline-tinta peer-focus-visible:shadow-[0_0_0_6px_#e89604]">Transferencia</span>
+            </label>
+          </div>
+          <p id="e-pago" class="mt-1 text-sm font-bold text-brand-dark" role="alert"></p>
+        </fieldset>
+
+        <p id="e-general" class="text-sm font-bold text-brand-dark" role="alert"></p>
+
+        <button type="submit" class="btn-primary w-full text-lg">
+          <Icon name="tabler:brand-whatsapp" class="w-6 h-6" aria-hidden="true" />
+          Hacer pedido por WhatsApp
+        </button>
+        <p id="msg-enviado" class="text-sm font-semibold text-muted" hidden role="status">
+          Se abrió WhatsApp con tu pedido. Tu carrito sigue guardado por si quieres cambiar algo.
+        </p>
+        <button type="button" id="btn-vaciar" class="btn-tertiary self-center text-sm underline underline-offset-4">
+          Vaciar carrito
+        </button>
+      </form>
+    </div>
+  </div>
+</aside>
+
+<!-- Barra fija del carrito (solo móvil): mismo disparador que el botón del header -->
+<button
+  type="button"
+  id="barra-carrito"
+  data-abrir-carrito
+  aria-haspopup="dialog"
+  aria-controls="carrito"
+  aria-label="Ver pedido"
+  class="md:hidden fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 bg-vino text-crema border-t-[3px] border-tinta px-4 font-extrabold shadow-[0_-4px_0_0_#020304] on-red"
+>
+  <span class="inline-flex items-center gap-2.5 min-w-0">
+    <Icon name="tabler:shopping-cart" class="w-6 h-6 shrink-0" aria-hidden="true" />
+    <span data-barra-texto aria-hidden="true" class="truncate">Ver pedido</span>
+  </span>
+  <span data-barra-total aria-hidden="true" class="inline-block font-display text-2xl leading-none text-white">$0,00</span>
+</button>
+
+<script>
+  import { datosCliente } from '~/data/tienda';
+
+  type Linea = { p: string; o: string; q: number };
+  const CLAVE = 'blackcheladas.carrito.v1';
+
+  const $ = <T extends HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
+  const $$ = <T extends HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
+
+  const dinero = (n: number) => '$' + n.toFixed(2).replace('.', ',');
+  const redondea = (n: number) => Math.round(n * 100) / 100;
+
+  const prodDe = (id: string) => datosCliente.productos.find((p) => p.id === id);
+  const opcDe = (p: ReturnType<typeof prodDe>, id: string) => p?.opciones.find((o) => o.id === id);
+  const nombreCorto = (n: string, u: number) => (u === 1 ? 'Sobre' : n);
+
+  // ---------- Estado + persistencia ----------
+  let lineas: Linea[] = [];
+
+  const cargar = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CLAVE) || '[]');
+      if (!Array.isArray(raw)) return;
+      lineas = raw
+        .filter((l) => l && typeof l.p === 'string' && typeof l.o === 'string' && Number.isInteger(l.q) && l.q > 0)
+        .filter((l) => opcDe(prodDe(l.p), l.o))
+        .map((l) => ({ p: l.p, o: l.o, q: Math.min(l.q, 99) }));
+    } catch {
+      lineas = [];
+    }
+  };
+  const guardar = () => {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(lineas));
+    } catch {
+      /* sin almacenamiento: el carrito funciona igual en esta visita */
+    }
+  };
+
+  const total = () => redondea(lineas.reduce((s, l) => s + l.q * (prodDe(l.p)?.precio ?? 0), 0));
+  const cuenta = () => lineas.reduce((s, l) => s + l.q, 0);
+
+  // ---------- Elementos ----------
+  const panel = $('#carrito') as HTMLElement;
+  const fondo = $('#carrito-fondo') as HTMLElement;
+  const vacio = $('#carrito-vacio') as HTMLElement;
+  const lleno = $('#carrito-lleno') as HTMLElement;
+  const ul = $('#carrito-lineas') as HTMLElement;
+  const totalEl = $('#carrito-total') as HTMLElement;
+  const form = $('#carrito-form') as HTMLFormElement;
+  const btnVaciar = $('#btn-vaciar') as HTMLButtonElement;
+  const msgEnviado = $('#msg-enviado') as HTMLElement;
+  const bloqueDom = $('#bloque-domicilio') as HTMLElement;
+  const notaRetiro = $('#n-retiro') as HTMLElement;
+
+  // ---------- Animaciones (helpers) ----------
+  const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reinicia = (el: HTMLElement, clase: string) => {
+    el.classList.remove(clase);
+    void el.offsetWidth;
+    el.classList.add(clase);
+    el.addEventListener('animationend', () => el.classList.remove(clase), { once: true });
+  };
+  let primeraVez = true;
+  let ultimaCuenta = 0;
+  let ultimoTotal = 0;
+  let clavesPrevias = new Set<string>();
+
+  // ---------- Barra fija móvil ----------
+  const barra = $('#barra-carrito') as HTMLButtonElement;
+  const barraTexto = $('[data-barra-texto]', barra) as HTMLElement;
+  const barraTotal = $('[data-barra-total]', barra) as HTMLElement;
+  let abierto = false;
+  const actualizaBarra = () => {
+    const n = cuenta();
+    const visible = n > 0 && !abierto;
+    barra.dataset.visible = visible ? '1' : '0';
+    document.body.classList.toggle('con-barra-carrito', n > 0);
+    if (n === 0) return;
+    const prod = `${n} ${n === 1 ? 'producto' : 'productos'}`;
+    barraTexto.textContent = `Ver pedido · ${prod}`;
+    barraTotal.textContent = dinero(total());
+    barra.setAttribute('aria-label', `Ver pedido: ${prod}, total ${dinero(total())}`);
+  };
+
+  // ---------- Pintar ----------
+  const pintar = () => {
+    const n = cuenta();
+    const clavesNuevas = new Set(lineas.map((l) => `${l.p}|${l.o}`));
+    if (!primeraVez && n !== ultimaCuenta) {
+      $$('[data-contador]').forEach((e) => reinicia(e, 'bump'));
+      const chelo = document.querySelector<HTMLElement>('.hero-chelo svg');
+      if (chelo) reinicia(chelo as unknown as HTMLElement, 'chelo-guino');
+    }
+    $$('[data-contador]').forEach((e) => (e.textContent = String(n)));
+    $$('[data-contador-sr]').forEach(
+      (e) => (e.textContent = n === 0 ? 'Carrito, vacío' : `Carrito, ${n} ${n === 1 ? 'producto' : 'productos'}`)
+    );
+    vacio.hidden = n > 0;
+    lleno.hidden = n === 0;
+    ul.innerHTML = '';
+    lineas.forEach((l, i) => {
+      const p = prodDe(l.p)!;
+      const o = opcDe(p, l.o)!;
+      const li = document.createElement('li');
+      li.className = 'rounded-2xl border-2 border-tinta bg-white p-3';
+      li.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="font-extrabold leading-tight"></p>
+            <p class="text-sm font-semibold text-muted" data-sub></p>
+          </div>
+          <p class="font-extrabold text-vino whitespace-nowrap" data-precio></p>
+        </div>
+        <div class="mt-2 flex items-center justify-between">
+          <div class="inline-flex items-center rounded-full border-2 border-tinta overflow-hidden" role="group">
+            <button type="button" data-menos class="w-9 h-9 grid place-items-center hover:bg-arena text-lg font-extrabold">&minus;</button>
+            <span class="w-9 text-center font-extrabold" data-q></span>
+            <button type="button" data-mas class="w-9 h-9 grid place-items-center hover:bg-arena text-lg font-extrabold">+</button>
+          </div>
+          <button type="button" data-quitar class="text-sm font-bold underline underline-offset-4 hover:text-brand-dark px-2 py-2">Eliminar</button>
+        </div>`;
+      const titulo = `${nombreCorto(p.nombre, p.unidades)} · ${o.nombre}`;
+      (li.querySelector('p') as HTMLElement).textContent = titulo;
+      (li.querySelector('[data-sub]') as HTMLElement).textContent = o.detalle ? `Mixta: ${o.detalle}` : `${dinero(p.precio)} c/u`;
+      (li.querySelector('[data-precio]') as HTMLElement).textContent = dinero(redondea(l.q * p.precio));
+      (li.querySelector('[data-q]') as HTMLElement).textContent = String(l.q);
+      (li.querySelector('[role=group]') as HTMLElement).setAttribute('aria-label', `Cantidad de ${titulo}`);
+      (li.querySelector('[data-menos]') as HTMLElement).setAttribute('aria-label', `Quitar una unidad de ${titulo}`);
+      (li.querySelector('[data-mas]') as HTMLElement).setAttribute('aria-label', `Añadir una unidad de ${titulo}`);
+      (li.querySelector('[data-quitar]') as HTMLElement).setAttribute('aria-label', `Eliminar ${titulo} del carrito`);
+      li.dataset.i = String(i);
+      if (!primeraVez && !clavesPrevias.has(`${l.p}|${l.o}`)) li.classList.add('linea-entra');
+      ul.appendChild(li);
+    });
+    const tot = total();
+    totalEl.textContent = dinero(tot);
+    if (!primeraVez && tot !== ultimoTotal) {
+      reinicia(totalEl, 'bump');
+      reinicia(barraTotal, 'bump');
+    }
+    actualizaBarra();
+    primeraVez = false;
+    ultimaCuenta = n;
+    ultimoTotal = tot;
+    clavesPrevias = clavesNuevas;
+  };
+
+  const actualizar = () => {
+    guardar();
+    pintar();
+  };
+
+  // ---------- Abrir / cerrar (accesible) ----------
+  let disparador: HTMLElement | null = null;
+  const enfocables = () =>
+    $$<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])', panel).filter(
+      (e) => !e.closest('[hidden]') && e.offsetParent !== null
+    );
+
+  const abrir = (desde?: HTMLElement | null) => {
+    const chelo = document.querySelector<SVGElement>('.hero-chelo svg');
+    if (chelo) reinicia(chelo as unknown as HTMLElement, 'chelo-guino');
+    disparador = desde ?? (document.activeElement as HTMLElement | null);
+    abierto = true;
+    actualizaBarra();
+    panel.hidden = false;
+    fondo.hidden = false;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+      panel.classList.remove('translate-x-full');
+      fondo.classList.remove('opacity-0', 'pointer-events-none');
+    });
+    msgEnviado.hidden = true;
+    ($('[data-cerrar-carrito]', panel) as HTMLElement).focus();
+  };
+  const cerrar = (devolverFoco = true) => {
+    abierto = false;
+    actualizaBarra(); // la barra vuelve a ser visible antes de devolver el foco
+    panel.classList.add('translate-x-full');
+    fondo.classList.add('opacity-0', 'pointer-events-none');
+    document.body.style.overflow = '';
+    const fin = () => {
+      panel.hidden = true;
+      fondo.hidden = true;
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) fin();
+    else setTimeout(fin, 260);
+    if (devolverFoco) disparador?.focus();
+  };
+  const estaAbierto = () => !panel.hidden;
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const ab = t.closest<HTMLElement>('[data-abrir-carrito]');
+    if (ab) {
+      abrir(ab);
+      return;
+    }
+    const ce = t.closest<HTMLElement>('[data-cerrar-carrito]');
+    if (ce && panel.contains(ce)) {
+      // el enlace "Ver productos" navega al ancla; cerramos sin robar foco
+      cerrar(!ce.matches('a'));
+    }
+  });
+  fondo.addEventListener('click', () => cerrar());
+  document.addEventListener('keydown', (e) => {
+    if (!estaAbierto()) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      cerrar();
+    } else if (e.key === 'Tab') {
+      const f = enfocables();
+      if (!f.length) return;
+      const primero = f[0];
+      const ultimo = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === primero) {
+        e.preventDefault();
+        ultimo.focus();
+      } else if (!e.shiftKey && document.activeElement === ultimo) {
+        e.preventDefault();
+        primero.focus();
+      } else if (!panel.contains(document.activeElement)) {
+        e.preventDefault();
+        primero.focus();
+      }
+    }
+  });
+
+  // ---------- Feedback al añadir: rebote del botón + burbuja que vuela al carrito ----------
+  const animaAnadir = (btn: HTMLElement, card: HTMLElement, opcion: string) => {
+    const marca = () => {
+      btn.classList.remove('is-added');
+      void btn.offsetWidth;
+      btn.classList.add('is-added');
+      clearTimeout(Number(btn.dataset.t));
+      btn.dataset.t = String(window.setTimeout(() => btn.classList.remove('is-added'), 1000));
+    };
+    marca();
+    if (sinMovimiento()) return;
+
+    const destino = $('[data-abrir-carrito]');
+    if (!destino || !('animate' in HTMLElement.prototype)) return;
+    const a = btn.getBoundingClientRect();
+    const icono = destino.querySelector('svg') ?? destino;
+    const d = icono.getBoundingClientRect();
+    if (!d.width || !a.width) return;
+    const chip = card.querySelector<HTMLInputElement>(`input[value="${opcion}"]`)?.nextElementSibling as HTMLElement | null;
+    const color = (chip && chip.style.getPropertyValue('--c')) || '#e89604';
+    const tam = 16;
+    const x0 = a.left + a.width / 2;
+    const y0 = a.top + a.height / 2;
+    const x1 = d.left + d.width / 2;
+    const y1 = d.top + d.height / 2;
+    const cx = (x0 + x1) / 2;
+    const cy = Math.min(y0, y1) - 90; // punto de control: arco hacia arriba
+    const punto = document.createElement('div');
+    punto.setAttribute('aria-hidden', 'true');
+    punto.style.cssText = `position:fixed;left:0;top:0;width:${tam}px;height:${tam}px;border-radius:9999px;border:2px solid #020304;background:${color};z-index:70;pointer-events:none;will-change:transform,opacity`;
+    document.body.appendChild(punto);
+    const pasos = 12;
+    const frames: Keyframe[] = [];
+    for (let k = 0; k <= pasos; k++) {
+      const t = k / pasos;
+      const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+      const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+      frames.push({
+        transform: `translate(${x - tam / 2}px, ${y - tam / 2}px) scale(${1 - 0.5 * t})`,
+        opacity: t > 0.9 ? 0.4 : 1,
+      });
+    }
+    const anim = punto.animate(frames, { duration: 600, easing: 'linear' });
+    const quita = () => punto.remove();
+    anim.onfinish = quita;
+    anim.oncancel = quita;
+  };
+
+  // ---------- Confeti al enviar el pedido (canvas bajo demanda, se elimina al terminar) ----------
+  const confeti = (origen: HTMLElement) => {
+    if (sinMovimiento()) return;
+    try {
+      const r = origen.getBoundingClientRect();
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:80';
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      document.body.appendChild(canvas);
+      const colores = ['#D11718', '#4CB26B', '#E89604', '#751521', '#FBF6EE'];
+      const x0 = r.left + r.width / 2;
+      const y0 = r.top + r.height / 2;
+      const piezas = Array.from({ length: 50 }, () => {
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+        const vel = 350 + Math.random() * 550;
+        return {
+          x: x0 + (Math.random() - 0.5) * r.width * 0.6,
+          y: y0,
+          vx: Math.cos(ang) * vel,
+          vy: Math.sin(ang) * vel,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 16,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          redondo: Math.random() < 0.35,
+          color: colores[Math.floor(Math.random() * colores.length)],
+        };
+      });
+      const DUR = 1150;
+      const G = 1500;
+      const ini = performance.now();
+      let previo = ini;
+      const cuadro = (ahora: number) => {
+        const t = ahora - ini;
+        const dt = Math.min(0.05, (ahora - previo) / 1000);
+        previo = ahora;
+        ctx.clearRect(0, 0, W, H);
+        if (t >= DUR) {
+          canvas.remove();
+          return;
+        }
+        ctx.globalAlpha = t > DUR * 0.7 ? Math.max(0, 1 - (t - DUR * 0.7) / (DUR * 0.3)) : 1;
+        for (const p of piezas) {
+          p.vy += G * dt;
+          p.vx *= 1 - 1.2 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.redondo) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.h / 2 + 1, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          }
+          if (p.color === '#FBF6EE') {
+            // la crema se pierde sobre el panel: lleva contorno oscuro
+            ctx.strokeStyle = 'rgba(2,3,4,.55)';
+            ctx.lineWidth = 1.5;
+            if (p.redondo) ctx.stroke();
+            else ctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(cuadro);
+      };
+      requestAnimationFrame(cuadro);
+    } catch {
+      /* el confeti es decorativo: si falla, no pasa nada */
+    }
+  };
+
+  // ---------- Tarjetas de producto ----------
+  $$('article.producto').forEach((card) => {
+    const id = card.dataset.producto!;
+    const cant = $('[data-cantidad]', card) as HTMLElement;
+    const det = $('[data-detalle-texto]', card) as HTMLElement;
+    const aviso = $('[data-aviso]', card) as HTMLElement;
+    let q = 1;
+    let t: number | undefined;
+
+    const sel = () => card.querySelector<HTMLInputElement>('input[type=radio]:checked');
+    const pintarDetalle = () => {
+      const d = sel()?.dataset.detalle;
+      det.textContent = d ? `Mixta: ${d}` : '';
+    };
+    pintarDetalle();
+    card.addEventListener('change', pintarDetalle);
+
+    card.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (!b) return;
+      if (b.dataset.cant) {
+        q = Math.min(99, Math.max(1, q + Number(b.dataset.cant)));
+        cant.textContent = String(q);
+      } else if (b.hasAttribute('data-anadir')) {
+        const o = sel()?.value;
+        if (!o) return;
+        const ex = lineas.find((l) => l.p === id && l.o === o);
+        if (ex) ex.q = Math.min(99, ex.q + q);
+        else lineas.push({ p: id, o, q });
+        actualizar();
+        animaAnadir(b, card, o);
+        const p = prodDe(id)!;
+        const op = opcDe(p, o)!;
+        aviso.textContent = `Añadido: ${q}× ${nombreCorto(p.nombre, p.unidades)} · ${op.nombre}`;
+        clearTimeout(t);
+        t = window.setTimeout(() => (aviso.textContent = ''), 2500);
+        q = 1;
+        cant.textContent = '1';
+      }
+    });
+  });
+
+  // ---------- Líneas del carrito ----------
+  ul.addEventListener('click', (e) => {
+    const li = (e.target as HTMLElement).closest<HTMLElement>('li[data-i]');
+    const b = (e.target as HTMLElement).closest('button');
+    if (!li || !b) return;
+    const i = Number(li.dataset.i);
+    const l = lineas[i];
+    if (!l || li.classList.contains('linea-sale')) return;
+    const aplicar = () => {
+      const j = lineas.indexOf(l);
+      if (j < 0) return;
+      if (b.hasAttribute('data-mas')) l.q = Math.min(99, l.q + 1);
+      else if (b.hasAttribute('data-menos')) l.q = l.q - 1;
+      else if (b.hasAttribute('data-quitar')) l.q = 0;
+      if (l.q <= 0) lineas.splice(j, 1);
+      actualizar();
+      // devolver el foco a algo útil dentro del panel
+      const nuevo = ul.querySelector<HTMLElement>(`li[data-i="${Math.min(j, lineas.length - 1)}"] ${b.hasAttribute('data-mas') ? '[data-mas]' : b.hasAttribute('data-menos') ? '[data-menos]' : '[data-quitar]'}`);
+      (nuevo ?? ($('[data-cerrar-carrito]', panel) as HTMLElement)).focus();
+    };
+    const sale = b.hasAttribute('data-quitar') || (b.hasAttribute('data-menos') && l.q <= 1);
+    if (sale && !sinMovimiento()) {
+      li.classList.add('linea-sale');
+      setTimeout(aplicar, 200);
+    } else {
+      aplicar();
+    }
+  });
+
+  // ---------- Vaciar (dos pasos) ----------
+  let vaciarT: number | undefined;
+  btnVaciar.addEventListener('click', () => {
+    if (btnVaciar.dataset.confirma === '1') {
+      clearTimeout(vaciarT);
+      btnVaciar.dataset.confirma = '0';
+      btnVaciar.textContent = 'Vaciar carrito';
+      lineas = [];
+      actualizar();
+      ($('[data-cerrar-carrito]', panel) as HTMLElement).focus();
+      return;
+    }
+    btnVaciar.dataset.confirma = '1';
+    btnVaciar.textContent = 'Toca otra vez para vaciar';
+    vaciarT = window.setTimeout(() => {
+      btnVaciar.dataset.confirma = '0';
+      btnVaciar.textContent = 'Vaciar carrito';
+    }, 4000);
+  });
+
+  // ---------- Formulario ----------
+  const err = (id: string, msg: string) => {
+    const e = document.getElementById(id);
+    if (!e) return;
+    e.textContent = msg;
+    if (msg && !sinMovimiento()) {
+      const campo = id === 'e-nombre' || id === 'e-barrio' ? (e.previousElementSibling as HTMLElement | null) : id === 'e-general' ? e : e.parentElement;
+      if (campo) reinicia(campo, 'shake');
+    }
+  };
+  const entrega = () => form.querySelector<HTMLInputElement>('input[name=entrega]:checked')?.value;
+  const alternarDomicilio = () => {
+    const dom = entrega() === 'domicilio';
+    bloqueDom.hidden = !dom;
+    notaRetiro.hidden = entrega() !== 'retiro';
+  };
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name === 'entrega') alternarDomicilio();
+    err('e-entrega', '');
+    err('e-pago', '');
+  });
+  form.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.id === 'f-nombre') err('e-nombre', '');
+    if (t.id === 'f-barrio') err('e-barrio', '');
+    err('e-general', '');
+  });
+
+  const arma = (nombre: string, ent: string, barrio: string, ref: string, pago: string) => {
+    const filas = lineas.map((l) => {
+      const p = prodDe(l.p)!;
+      const o = opcDe(p, l.o)!;
+      const sabor = o.detalle ? `${o.nombre} (${o.detalle})` : o.nombre;
+      return `• ${l.q}× ${nombreCorto(p.nombre, p.unidades)} – ${sabor} – ${dinero(redondea(l.q * p.precio))}`;
+    });
+    const entregaTxt =
+      ent === 'domicilio'
+        ? `Domicilio – ${barrio}${ref ? ` (${ref})` : ''}`
+        : 'Retiro (punto a coordinar)';
+    return [
+      '¡Hola Black Cheladas! 🐒 Quiero hacer un pedido:',
+      ...filas,
+      `Total: ${dinero(total())} (envío se confirma por WhatsApp)`,
+      `Nombre: ${nombre}`,
+      `Entrega: ${entregaTxt}`,
+      `Pago: ${pago}`,
+    ].join('\n');
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    msgEnviado.hidden = true;
+    const nombre = (form.elements.namedItem('nombre') as HTMLInputElement).value.trim();
+    const ent = entrega();
+    const barrio = (form.elements.namedItem('barrio') as HTMLInputElement).value.trim();
+    const ref = (form.elements.namedItem('referencia') as HTMLInputElement).value.trim();
+    const pago = form.querySelector<HTMLInputElement>('input[name=pago]:checked')?.value;
+
+    ['e-nombre', 'e-entrega', 'e-barrio', 'e-pago', 'e-general'].forEach((i) => err(i, ''));
+    const fallos: { id: string; foco: HTMLElement | null }[] = [];
+    if (lineas.length === 0) {
+      err('e-general', 'Tu carrito está vacío. Añade al menos un producto.');
+      return;
+    }
+    if (nombre.length < 2) {
+      err('e-nombre', 'Escribe tu nombre para poder atenderte.');
+      fallos.push({ id: 'f-nombre', foco: document.getElementById('f-nombre') });
+    }
+    if (!ent) {
+      err('e-entrega', 'Elige cómo quieres recibir tu pedido: domicilio o retiro.');
+      fallos.push({ id: 'entrega', foco: form.querySelector('input[name=entrega]') });
+    }
+    if (ent === 'domicilio' && barrio.length < 2) {
+      err('e-barrio', 'Escribe tu barrio o sector para la entrega a domicilio.');
+      fallos.push({ id: 'f-barrio', foco: document.getElementById('f-barrio') });
+    }
+    if (!pago) {
+      err('e-pago', 'Elige cómo vas a pagar: efectivo o transferencia.');
+      fallos.push({ id: 'pago', foco: form.querySelector('input[name=pago]') });
+    }
+    (document.getElementById('f-nombre') as HTMLElement).setAttribute('aria-invalid', String(nombre.length < 2));
+    (document.getElementById('f-barrio') as HTMLElement).setAttribute('aria-invalid', String(ent === 'domicilio' && barrio.length < 2));
+    if (fallos.length) {
+      fallos[0].foco?.focus();
+      return;
+    }
+
+    const texto = arma(nombre, ent!, barrio, ref, pago!);
+    const url = `https://wa.me/${datosCliente.whatsapp}?text=${encodeURIComponent(texto)}`;
+    window.open(url, '_blank', 'noopener');
+    msgEnviado.hidden = false; // NO se vacía el carrito automáticamente
+    const btnEnviar = form.querySelector<HTMLElement>('button[type=submit]');
+    if (btnEnviar) confeti(btnEnviar); // después de window.open: nunca retrasa la apertura
+  });
+
+  // ---------- Inicio ----------
+  cargar();
+  pintar();
+  alternarDomicilio();
+  // Sincroniza entre pestañas
+  window.addEventListener('storage', (e) => {
+    if (e.key === CLAVE) {
+      cargar();
+      pintar();
+    }
+  });
+</script>

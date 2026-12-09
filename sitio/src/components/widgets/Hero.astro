@@ -1,0 +1,88 @@
+---
+import { Icon } from 'astro-icon/components';
+import Chelo from '~/components/Chelo.astro';
+import patron from '~/assets/brand/patron.png';
+import { tienda } from '~/data/tienda';
+
+const palabras = tienda.eslogan.split(/\s+/).filter(Boolean);
+const inicio = 150;
+const fin = inicio + palabras.length * 60;
+---
+
+<section id="inicio" class="relative bg-brand text-white overflow-hidden on-red">
+  <!-- Patrón sutil de la mascota -->
+  <div
+    class="hero-patron absolute inset-0 pointer-events-none"
+    aria-hidden="true"
+    style={`background-image:url(${patron.src});background-size:220px 176px;`}
+  >
+  </div>
+
+  <div
+    class="relative mx-auto max-w-7xl px-4 md:px-6 pt-28 pb-24 md:pt-32 md:pb-32 grid gap-8 md:grid-cols-2 md:gap-12 items-center"
+  >
+    <div class="order-2 md:order-1 text-center md:text-left">
+      <p
+        class="hero-in inline-flex items-center gap-2 rounded-full bg-tinta/85 text-white px-4 py-1.5 text-sm font-extrabold uppercase tracking-wider"
+      >
+        <Icon name="tabler:map-pin" class="w-4 h-4" aria-hidden="true" />
+        Hecho en Manta
+      </p>
+      <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl leading-[0.95] mt-4 text-balance drop-shadow-[0_3px_0_rgba(2,3,4,0.35)]">
+        {
+          palabras.map((w, i) => (
+            <>
+              <span class="hero-word" style={`--d:${inicio + i * 60}ms`}>
+                {w}
+              </span>
+              {i < palabras.length - 1 ? ' ' : ''}
+            </>
+          ))
+        }
+      </h1>
+      <p class="hero-in mt-5 text-lg md:text-xl font-semibold max-w-xl mx-auto md:mx-0 text-pretty" style={`--d:${fin + 60}ms`}>
+        Abre el sobre, échalo al vaso con hielo y completa con tu cerveza favorita. Sin buscar ingredientes ni pagar
+        de más: así de fácil se arma el plan con los panas.
+      </p>
+      <div class="hero-in mt-8 flex flex-col sm:flex-row gap-3 justify-center md:justify-start" style={`--d:${fin + 180}ms`}>
+        <a href="#productos" class="btn text-lg px-8 py-4">
+          Pide tus Cheladas
+          <Icon name="tabler:arrow-down" class="w-5 h-5" aria-hidden="true" />
+        </a>
+        <a
+          href="#como-se-prepara"
+          class="btn bg-transparent text-white border-white shadow-none hover:bg-white/15 hover:shadow-none text-lg px-8 py-4"
+          >¿Cómo se prepara?</a
+        >
+      </div>
+      <ul class="hero-in mt-6 flex flex-wrap gap-x-5 gap-y-2 justify-center md:justify-start text-sm font-bold" style={`--d:${fin + 300}ms`}>
+        <li class="inline-flex items-center gap-1.5"><Icon name="tabler:flask" class="w-4 h-4" aria-hidden="true" />Sobre de 50 ml</li>
+        <li class="inline-flex items-center gap-1.5"><Icon name="tabler:check" class="w-4 h-4" aria-hidden="true" />Producto sin alcohol</li>
+        <li class="inline-flex items-center gap-1.5"><Icon name="tabler:motorbike" class="w-4 h-4" aria-hidden="true" />Entrega en Manta</li>
+      </ul>
+    </div>
+
+    <div class="order-1 md:order-2 flex justify-center">
+      <div class="hero-chelo md:w-full md:max-w-md">
+      <div class="hero-chelo-float">
+      <Chelo
+        label="Black Cheladas: Chelo, el mono aullador, con su vaso"
+        class="block w-48 sm:w-64 md:w-full md:max-w-md h-auto drop-shadow-[0_10px_0_rgba(2,3,4,0.25)]"
+      />
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Borde ondulado hacia la sección clara -->
+  <svg
+    class="absolute bottom-0 inset-x-0 w-full h-8 md:h-12 text-crema"
+    viewBox="0 0 1440 48"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      fill="currentColor"
+      d="M0 48V24c120 20 240 20 360 4s240-24 360-12 240 28 360 24 240-20 360-16v24z"></path>
+  </svg>
+</section>

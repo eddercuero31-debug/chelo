@@ -1,0 +1,104 @@
+---
+import { Icon } from 'astro-icon/components';
+import { Image } from 'astro:assets';
+import mascota from '~/assets/brand/mascota.png';
+import { tienda } from '~/data/tienda';
+
+const enlaces = [
+  { texto: 'Productos', href: '#productos' },
+  { texto: 'Cómo se prepara', href: '#como-se-prepara' },
+  { texto: 'Misión y visión', href: '#mision' },
+  { texto: 'Preguntas', href: '#preguntas' },
+  { texto: 'Contacto', href: '#contacto' },
+];
+---
+
+<header id="header" class="fixed top-0 inset-x-0 z-40 bg-brand text-white border-b-[3px] border-tinta on-red">
+  <div class="mx-auto max-w-7xl px-4 md:px-6 h-16 flex items-center justify-between gap-3">
+    <a href="#inicio" class="flex items-center gap-2 shrink-0" aria-label={`${tienda.nombre}, ir al inicio`}>
+      <Image src={mascota} alt="" width={44} height={36} class="h-9 w-auto drop-shadow" />
+      <span class="font-display text-2xl leading-none tracking-wide">Black Cheladas</span>
+    </a>
+
+    <nav id="menu-principal" aria-label="Principal" class="hidden lg:flex items-center gap-0.5 xl:gap-1">
+      {
+        enlaces.map((e) => (
+          <a href={e.href} class="whitespace-nowrap px-2.5 xl:px-3 py-2 rounded-full font-semibold hover:bg-white/15 transition">
+            {e.texto}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-abrir-carrito
+        class="relative inline-flex items-center gap-2 rounded-full bg-white text-tinta border-2 border-tinta px-3.5 py-2 font-extrabold shadow-sticker-sm hover:bg-arena transition"
+        aria-haspopup="dialog"
+        aria-controls="carrito"
+      >
+        <Icon name="tabler:shopping-cart" class="w-5 h-5" aria-hidden="true" />
+        <span class="hidden sm:inline">Carrito</span>
+        <span
+          data-contador
+          class="inline-grid place-items-center min-w-6 h-6 px-1.5 rounded-full bg-maracuya text-tinta text-sm font-extrabold"
+          aria-hidden="true">0</span
+        >
+        <span class="sr-only" data-contador-sr>Carrito, vacío</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-menu"
+        class="lg:hidden inline-grid place-items-center w-11 h-11 rounded-full border-2 border-white/80 hover:bg-white/15"
+        aria-expanded="false"
+        aria-controls="menu-movil"
+        aria-label="Abrir menú"
+      >
+        <Icon name="tabler:menu-2" class="w-6 h-6" aria-hidden="true" data-icono-abrir />
+        <Icon name="tabler:x" class="w-6 h-6 hidden" aria-hidden="true" data-icono-cerrar />
+      </button>
+    </div>
+  </div>
+
+  <nav id="menu-movil" aria-label="Menú móvil" class="lg:hidden hidden bg-brand border-t-2 border-white/25">
+    <ul class="px-4 py-3 grid gap-1">
+      {
+        enlaces.map((e) => (
+          <li>
+            <a href={e.href} class="block px-3 py-3 rounded-xl text-lg font-extrabold hover:bg-white/15">
+              {e.texto}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('btn-menu') as HTMLButtonElement | null;
+  const menu = document.getElementById('menu-movil');
+  if (btn && menu) {
+    const abrir = btn.querySelector('[data-icono-abrir]');
+    const cerrar = btn.querySelector('[data-icono-cerrar]');
+    const set = (open: boolean) => {
+      menu.classList.toggle('hidden', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      abrir?.classList.toggle('hidden', open);
+      cerrar?.classList.toggle('hidden', !open);
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) set(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+        set(false);
+        btn.focus();
+      }
+    });
+  }
+</script>

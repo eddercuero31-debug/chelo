@@ -1,0 +1,1036 @@
+/* ==========================================================================
+   Animaciones Black Cheladas
+   Tokens (--ease-*, --dur-*, --stagger*) definidos en tailwind.css.
+   Todo el movimiento va dentro de prefers-reduced-motion: no-preference;
+   con "reducir movimiento" no hay estados ocultos ni animaciones.
+   Solo se anima transform / opacity / scale / translate (y background-position del patrón).
+   ========================================================================== */
+
+/* Panel del carrito: deslizamiento + fondo con fade (ease-out al abrir, ease-in al cerrar) */
+#carrito {
+  transition-property: translate, transform;
+  transition-duration: var(--dur-panel);
+  transition-timing-function: var(--ease-out);
+}
+#carrito.translate-x-full {
+  transition-timing-function: var(--ease-in);
+}
+#carrito-fondo {
+  transition-property: opacity;
+  transition-duration: var(--dur-panel);
+  transition-timing-function: var(--ease-out);
+}
+#carrito-fondo.opacity-0 {
+  transition-timing-function: var(--ease-in);
+}
+
+/* Barra fija del carrito (móvil): oculta por defecto; data-visible="1" la muestra */
+:root {
+  --barra-h: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+}
+#barra-carrito {
+  height: var(--barra-h);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  visibility: hidden;
+  transform: translateY(100%);
+  cursor: pointer;
+}
+#barra-carrito[data-visible='1'] {
+  visibility: visible;
+  transform: none;
+}
+#barra-carrito:hover {
+  background-color: #5e1216;
+}
+/* Que la barra no tape el final de la página */
+@media (max-width: 767.98px) {
+  body.con-barra-carrito {
+    padding-bottom: var(--barra-h);
+  }
+}
+@media (min-width: 768px) {
+  #barra-carrito {
+    display: none;
+  }
+}
+
+/* Header: sombra al salir de la portada */
+#header {
+  transition: box-shadow var(--dur-mid) var(--ease-out);
+}
+#header.is-scrolled {
+  box-shadow: 0 6px 0 0 rgba(2, 3, 4, 0.2);
+}
+
+/* Botón Añadir: estado "¡Añadido!" (sin cambiar el ancho del botón) */
+.lbl-stack {
+  display: inline-grid;
+}
+.lbl-stack > * {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+.lbl-b {
+  visibility: hidden;
+}
+.anadir .ico-ok {
+  display: none;
+}
+.anadir.is-added .ico-ok {
+  display: inline-block;
+}
+.anadir.is-added .ico-cart {
+  display: none;
+}
+.anadir.is-added .lbl-a {
+  visibility: hidden;
+}
+.anadir.is-added .lbl-b {
+  visibility: visible;
+}
+
+/* Conector entre pasos (solo escritorio, en el hueco entre tarjetas) */
+@media (min-width: 1024px) {
+  .pasos > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    width: 1.25rem;
+    height: 3px;
+    margin-top: -1.5px;
+    background: #e89604;
+    transform-origin: left center;
+    pointer-events: none;
+  }
+}
+
+/* ---------- Tarjeta que toma el color del sabor ----------
+   Cada .producto define --sabor (color o degradado), --sa y --sb (extremos).
+   Registradas como <color> para poder animarlas (transición del tinte). */
+@property --sa {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d11718;
+}
+@property --sb {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d11718;
+}
+.sabor-cabecera {
+  background: #fbf6ee;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--sa) 18%, #fbf6ee), color-mix(in srgb, var(--sb) 18%, #fbf6ee));
+}
+.sabor-cabecera::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--sa), var(--sb));
+  pointer-events: none;
+}
+.burbujas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.burbujas > span {
+  position: absolute;
+  bottom: -16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 2px solid var(--sa);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.burbujas > span.b2 {
+  border-color: var(--sb);
+}
+
+/* ---------- Vaso de michelada: estado final (estático) ----------
+   Es lo que ven quienes no tienen JS o piden reducir movimiento. */
+.vaso :is(.v-rojo, .v-cerveza, .v-difumina, .v-espuma, .v-goteo, .v-hielo, .v-pajita, .v-estrella, .v-check, .v-burb) {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.vaso :is(.v-rojo, .v-cerveza, .v-difumina, .v-espuma) {
+  transform-origin: 50% 100%;
+}
+.vaso .v-goteo {
+  transform-origin: 50% 0%;
+}
+.vaso .v-rojo {
+  transform: scaleY(0.25);
+}
+.vaso .v-cerveza {
+  transform: scaleY(0.93);
+}
+.vaso .v-difumina {
+  transform: scaleY(0.72);
+}
+.vaso .v-burb {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Tarjeta de sabor: transición del tinte ---------- */
+  .sabor-cabecera {
+    transition:
+      --sa var(--dur-mid) var(--ease-out),
+      --sb var(--dur-mid) var(--ease-out);
+  }
+  @keyframes burbuja-sube {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.6);
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx, 0px), var(--dy, -120px)) scale(1);
+    }
+  }
+
+  /* Ahorras $X: pop al entrar en pantalla */
+  html.js .ahorro-badge {
+    scale: 0;
+  }
+  html.js .is-revealed .ahorro-badge {
+    animation: num-pop var(--dur-pop) var(--ease-pop) calc(var(--reveal-delay, 0ms) + 450ms) both;
+  }
+
+  /* ---------- Vaso: estado previo (vacío) y secuencia ---------- */
+  html.js .vaso:not(.is-play) :is(.v-hielo, .v-pajita, .v-espuma, .v-estrella, .v-check) {
+    opacity: 0;
+  }
+  html.js .vaso:not(.is-play) :is(.v-rojo, .v-cerveza, .v-difumina) {
+    transform: scaleY(0);
+  }
+  html.js .vaso.is-play .v-hielo {
+    animation: hielo-cae 750ms var(--ease-out) var(--d, 0ms) both;
+  }
+  html.js .vaso.is-play .v-rojo {
+    animation: llena-rojo 600ms var(--ease-out) 1000ms both;
+  }
+  html.js .vaso.is-play .v-cerveza {
+    animation: llena-cerveza 1200ms var(--ease-out) 1700ms both;
+  }
+  html.js .vaso.is-play .v-difumina {
+    animation: llena-difumina 1200ms var(--ease-out) 1700ms both;
+  }
+  html.js .vaso.is-play .v-burb {
+    animation: burb-sube 1300ms linear calc(1900ms + var(--d, 0ms)) both;
+  }
+  html.js .vaso.is-play .v-espuma {
+    animation: espuma-pop 650ms var(--ease-pop) 2900ms both;
+  }
+  html.js .vaso.is-play .v-goteo {
+    animation: gotea 600ms var(--ease-out) 3400ms both;
+  }
+  html.js .vaso.is-play .v-pajita {
+    animation: pajita-cae 600ms var(--ease-pop) 3000ms both;
+  }
+  html.js .vaso.is-play .v-estrella {
+    animation: brillo 700ms var(--ease-out) calc(3500ms + var(--d, 0ms)) both;
+  }
+  html.js .vaso.is-play .v-check {
+    animation: check-pop 500ms var(--ease-pop) 3600ms both;
+  }
+  @keyframes hielo-cae {
+    0% {
+      opacity: 0;
+      transform: translateY(-150px);
+      animation-timing-function: ease-in;
+    }
+    8% {
+      opacity: 1;
+    }
+    55% {
+      transform: translateY(0);
+      animation-timing-function: ease-out;
+    }
+    72% {
+      transform: translateY(-16px);
+      animation-timing-function: ease-in;
+    }
+    86% {
+      transform: translateY(0);
+      animation-timing-function: ease-out;
+    }
+    94% {
+      transform: translateY(-4px);
+      animation-timing-function: ease-in;
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes llena-rojo {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(0.25);
+    }
+  }
+  @keyframes llena-cerveza {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(0.93);
+    }
+  }
+  @keyframes llena-difumina {
+    from {
+      opacity: 0;
+      transform: scaleY(0.25);
+    }
+    to {
+      opacity: 1;
+      transform: scaleY(0.72);
+    }
+  }
+  @keyframes burb-sube {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--x, 0px), -150px);
+    }
+  }
+  @keyframes espuma-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes gotea {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes pajita-cae {
+    from {
+      opacity: 0;
+      transform: translateY(-70px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes brillo {
+    0% {
+      opacity: 0;
+      transform: scale(0) rotate(-90deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.3) rotate(10deg);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes check-pop {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Paso activo mientras el vaso está en su fase */
+  .pasos > li {
+    transition:
+      transform var(--dur-mid) var(--ease-out),
+      box-shadow var(--dur-mid) var(--ease-out);
+  }
+  .pasos > li.paso-activo {
+    transform: translateY(-6px);
+    box-shadow:
+      0 10px 0 0 #020304,
+      0 0 0 4px #e89604;
+  }
+  .pasos .paso-num {
+    transition: transform var(--dur-mid) var(--ease-pop);
+  }
+  .pasos > li.paso-activo .paso-num {
+    transform: scale(1.2);
+  }
+
+  /* ---------- Aparición al hacer scroll ---------- */
+  html.js [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+  }
+  html.js [data-reveal].is-revealed {
+    animation: reveal-up var(--dur-reveal) var(--ease-out) var(--reveal-delay, 0ms) backwards;
+  }
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------- Portada ---------- */
+  .hero-in,
+  .hero-word {
+    animation: hero-rise var(--dur-reveal) var(--ease-out) var(--d, 0ms) backwards;
+  }
+  .hero-word {
+    display: inline-block;
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hero-chelo {
+    translate: var(--px, 0px) var(--py, 0px);
+    transition: translate var(--dur-mid) var(--ease-out);
+    animation: chelo-pop var(--dur-pop) var(--ease-pop) 100ms backwards;
+  }
+  @keyframes chelo-pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  .hero-chelo-float {
+    animation: chelo-float 4s var(--ease-soft) 700ms infinite;
+    will-change: transform;
+  }
+  @keyframes chelo-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-2deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(2deg);
+    }
+  }
+
+  /* Chelo parpadea: ciclo de 5 s (simple al 48 %, doble al 84,8 % y 92 %, como el video de referencia).
+     Pupilas, brillos y línea de ojo cerrado hacen corte seco (sin escalar las pupilas: al aplastarlas quedaba
+     una franja negra sobre el marco de las gafas). */
+  .chelo-ojos-abiertos path,
+  .chelo-ojos-cerrados path,
+  .chelo-brillos {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .chelo-ojos-abiertos path {
+    animation: chelo-pupilas 5s linear infinite;
+  }
+  .chelo-brillos {
+    animation: chelo-brillos 5s linear infinite;
+  }
+  .chelo-ojos-cerrados {
+    animation: chelo-cerrados 5s linear infinite;
+  }
+  @keyframes chelo-pupilas {
+    0%,
+    48.8%,
+    50.81%,
+    85.6%,
+    87.61%,
+    92.8%,
+    94.81%,
+    100% {
+      opacity: 1;
+    }
+    48.81%,
+    50.8%,
+    85.61%,
+    87.6%,
+    92.81%,
+    94.8% {
+      opacity: 0;
+    }
+  }
+  @keyframes chelo-brillos {
+    0%,
+    48.8%,
+    50.81%,
+    85.6%,
+    87.61%,
+    92.8%,
+    94.81%,
+    100% {
+      opacity: 1;
+    }
+    48.81%,
+    50.8%,
+    85.61%,
+    87.6%,
+    92.81%,
+    94.8% {
+      opacity: 0;
+    }
+  }
+  @keyframes chelo-cerrados {
+    0%,
+    48.8%,
+    50.81%,
+    85.6%,
+    87.61%,
+    92.8%,
+    94.81%,
+    100% {
+      opacity: 0;
+    }
+    48.81%,
+    50.8%,
+    85.61%,
+    87.6%,
+    92.81%,
+    94.8% {
+      opacity: 1;
+    }
+  }
+  /* Guiño extra (carrito): un solo parpadeo de 0,2 s; sustituye al ciclo mientras dura */
+  .chelo-guino .chelo-ojos-abiertos path {
+    animation: chelo-g-pupilas 200ms linear 1;
+  }
+  .chelo-guino .chelo-brillos {
+    animation: chelo-g-brillos 200ms linear 1;
+  }
+  .chelo-guino .chelo-ojos-cerrados {
+    animation: chelo-g-cerrados 200ms linear 1;
+  }
+  @keyframes chelo-g-pupilas {
+    0%,
+    20%,
+    75.1%,
+    100% {
+      opacity: 1;
+    }
+    20.1%,
+    75% {
+      opacity: 0;
+    }
+  }
+  @keyframes chelo-g-brillos {
+    0%,
+    20%,
+    75.1%,
+    100% {
+      opacity: 1;
+    }
+    20.1%,
+    75% {
+      opacity: 0;
+    }
+  }
+  @keyframes chelo-g-cerrados {
+    0%,
+    20%,
+    75.1%,
+    100% {
+      opacity: 0;
+    }
+    20.1%,
+    75% {
+      opacity: 1;
+    }
+  }
+
+  .hero-patron {
+    animation: patron-drift 40s linear infinite;
+  }
+  @keyframes patron-drift {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 220px 176px;
+    }
+  }
+
+  /* ---------- Productos ---------- */
+  .producto {
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+  .producto:has(:focus-visible) {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 0 0 #020304;
+  }
+  @media (hover: hover) {
+    .producto:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 0 0 #020304;
+    }
+  }
+
+  .chip-pop {
+    animation: chip-pop var(--dur-mid) var(--ease-pop);
+  }
+  @keyframes chip-pop {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.08);
+    }
+  }
+
+  .anadir.is-added {
+    animation: btn-bounce 400ms var(--ease-pop);
+  }
+  @keyframes btn-bounce {
+    0% {
+      transform: scale(1);
+    }
+    30% {
+      transform: scale(0.92);
+    }
+    65% {
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .bump {
+    animation: bump var(--dur-mid) var(--ease-pop);
+  }
+  @keyframes bump {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.3);
+    }
+  }
+
+  .proximamente::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: shimmer 3s var(--ease-soft) 1s infinite;
+  }
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-120%);
+    }
+    45%,
+    100% {
+      transform: translateX(120%);
+    }
+  }
+  .etiqueta-proximamente {
+    animation: pulso 2.4s var(--ease-soft) infinite;
+  }
+  @keyframes pulso {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
+
+  /* ---------- Cómo se prepara ---------- */
+  html.js .paso-num {
+    scale: 0;
+  }
+  html.js .is-revealed .paso-num {
+    animation: num-pop var(--dur-pop) var(--ease-pop) calc(var(--reveal-delay, 0ms) + 250ms) both;
+  }
+  @keyframes num-pop {
+    from {
+      scale: 0;
+    }
+    to {
+      scale: 1;
+    }
+  }
+  @media (min-width: 1024px) {
+    html.js .pasos > li:not(:last-child)::after {
+      transform: scaleX(0);
+    }
+    html.js .pasos > li.is-revealed:not(:last-child)::after {
+      animation: line-draw 400ms var(--ease-out) calc(var(--reveal-delay, 0ms) + 450ms) both;
+    }
+  }
+  @keyframes line-draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* ---------- Carrito ---------- */
+  .linea-entra {
+    animation: linea-in var(--dur-panel) var(--ease-out);
+  }
+  @keyframes linea-in {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .linea-sale {
+    animation: linea-out 200ms var(--ease-in) forwards;
+    pointer-events: none;
+  }
+  @keyframes linea-out {
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  .shake {
+    animation: shake var(--dur-mid) var(--ease-out);
+  }
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-6px);
+    }
+    40% {
+      transform: translateX(6px);
+    }
+    60% {
+      transform: translateX(-4px);
+    }
+    80% {
+      transform: translateX(3px);
+    }
+  }
+
+  /* ---------- Barra fija del carrito (móvil) ---------- */
+  #barra-carrito {
+    transition:
+      transform var(--dur-panel) var(--ease-in),
+      visibility 0s linear var(--dur-panel);
+  }
+  #barra-carrito[data-visible='1'] {
+    transition:
+      transform var(--dur-panel) var(--ease-out),
+      visibility 0s;
+  }
+  #barra-carrito [data-barra-total].bump {
+    animation: bump var(--dur-mid) var(--ease-pop);
+  }
+
+  /* ---------- Preguntas frecuentes ---------- */
+  .faq-item .faq-icono {
+    transition: rotate var(--dur-base) var(--ease-pop);
+  }
+  .faq-item[open] .faq-icono {
+    rotate: 45deg;
+  }
+  .faq-item[open] .faq-resp {
+    animation: faq-in var(--dur-base) var(--ease-out);
+  }
+  @keyframes faq-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Mejora progresiva: animar la altura si el navegador soporta ::details-content */
+  @supports selector(::details-content) {
+    .faq-item {
+      interpolate-size: allow-keywords;
+    }
+    .faq-item::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--dur-mid) var(--ease-out),
+        content-visibility var(--dur-mid) allow-discrete;
+    }
+    .faq-item[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  /* ---------- Botón de WhatsApp ---------- */
+  .wa-wiggle {
+    animation: wiggle 5s var(--ease-out) 2s infinite;
+  }
+  .wa-wiggle:hover,
+  .wa-wiggle:focus-visible {
+    animation-play-state: paused;
+  }
+  @keyframes wiggle {
+    0%,
+    88%,
+    100% {
+      transform: rotate(0);
+    }
+    90% {
+      transform: rotate(-3deg);
+    }
+    93% {
+      transform: rotate(3deg);
+    }
+    96% {
+      transform: rotate(-2deg);
+    }
+    98% {
+      transform: rotate(1deg);
+    }
+  }
+}
+
+/* ==========================================================================
+   Chelo tomando su michelada (Contacto): bucle de 5 s tomado del video de referencia.
+   t=0,68 s el líquido entra al sorbete; 1,88 s llega a la boca; 1,96 s ojos cerrados + mejillas; 2,04-4,80 s
+   corazones; 3,96-4,32 s el líquido se retira; 4,12-4,32 s ojos abiertos de nuevo.
+   Sin pupilas escaladas: cortes de opacidad (si no, queda una franja negra sobre las gafas).
+   Con "reducir movimiento" queda el cuadro estático (ojos abiertos, sorbete vacío, sin corazones).
+   ========================================================================== */
+/* cuadro estático: sorbete vacío */
+.tomando-liquido,
+.tomando-liquido-brillo {
+  stroke-dasharray: 0 100;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tomando * {
+    animation-duration: var(--dur-tomando);
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+  .tomando-pausa * {
+    animation-play-state: paused;
+  }
+  .tomando-pupilas,
+  .tomando-brillos {
+    animation-name: tomando-pupilas;
+  }
+  .tomando-cerrados {
+    animation-name: tomando-cerrados;
+  }
+  .tomando-mejillas {
+    animation-name: tomando-mejillas;
+  }
+  .tomando-liquido,
+  .tomando-liquido-brillo {
+    animation-name: tomando-liquido;
+  }
+  .tomando-c1 {
+    animation-name: tomando-c1;
+  }
+  .tomando-c2 {
+    animation-name: tomando-c2;
+  }
+  .tomando-c3 {
+    animation-name: tomando-c3;
+  }
+  .tomando-c4 {
+    animation-name: tomando-c4;
+  }
+  .tomando-c5 {
+    animation-name: tomando-c5;
+  }
+  @keyframes tomando-pupilas {
+    0%,
+    37.59%,
+    85.6%,
+    100% {
+      opacity: 1;
+    }
+    37.6%,
+    85.59% {
+      opacity: 0;
+    }
+  }
+  @keyframes tomando-cerrados {
+    0%,
+    37.59%,
+    85.6%,
+    100% {
+      opacity: 0;
+    }
+    37.6%,
+    85.59% {
+      opacity: 1;
+    }
+  }
+  @keyframes tomando-mejillas {
+    0%,
+    39.2%,
+    86%,
+    100% {
+      opacity: 0;
+    }
+    48%,
+    78% {
+      opacity: 1;
+    }
+  }
+  /* dasharray en unidades de pathLength=100: crece hacia la boca y se retira hacia el vaso */
+  @keyframes tomando-liquido {
+    0%,
+    13.6% {
+      stroke-dasharray: 0 100;
+    }
+    22.4% {
+      stroke-dasharray: 45 100;
+    }
+    24% {
+      stroke-dasharray: 56.5 100;
+    }
+    25.6% {
+      stroke-dasharray: 65 100;
+    }
+    27.2% {
+      stroke-dasharray: 74 100;
+    }
+    28.8% {
+      stroke-dasharray: 81 100;
+    }
+    30.4% {
+      stroke-dasharray: 87 100;
+    }
+    32% {
+      stroke-dasharray: 93.5 100;
+    }
+    33.6% {
+      stroke-dasharray: 96.5 100;
+    }
+    37.6%,
+    79.2% {
+      stroke-dasharray: 100 100;
+    }
+    81.6% {
+      stroke-dasharray: 92 100;
+    }
+    83.2% {
+      stroke-dasharray: 73 100;
+    }
+    84.8% {
+      stroke-dasharray: 45 100;
+    }
+    86.4%,
+    100% {
+      stroke-dasharray: 0 100;
+    }
+  }
+  @keyframes tomando-c1 {
+    0% { transform: translate(0px, 0px) scale(0.1); opacity: 0; }
+    40.8% { transform: translate(0px, 0px) scale(0.15); opacity: 0; }
+    43.2% { transform: translate(3px, -9px) scale(0.46); opacity: 1; }
+    46.4% { transform: translate(6.5px, -22px) scale(0.6); opacity: 1; }
+    49.6% { transform: translate(8.5px, -35.5px) scale(0.75); opacity: 1; }
+    52.8% { transform: translate(7.5px, -48.5px) scale(0.8); opacity: 1; }
+    59.2% { transform: translate(-0.5px, -74.5px) scale(0.81); opacity: 1; }
+    65.6% { transform: translate(-7.5px, -100.5px) scale(0.81); opacity: 1; }
+    70.4% { transform: translate(-10px, -116.5px) scale(0.75); opacity: 0; }
+    100% { transform: translate(-10px, -116.5px) scale(0.75); opacity: 0; }
+  }
+  @keyframes tomando-c2 {
+    0% { transform: translate(0px, 0px) scale(0.1); opacity: 0; }
+    47.2% { transform: translate(0px, 0px) scale(0.15); opacity: 0; }
+    49.6% { transform: translate(1px, -9px) scale(0.36); opacity: 1; }
+    52.8% { transform: translate(1px, -22px) scale(0.47); opacity: 1; }
+    56% { transform: translate(-1.5px, -35px) scale(0.6); opacity: 1; }
+    59.2% { transform: translate(-6px, -48.5px) scale(0.66); opacity: 1; }
+    64% { transform: translate(-12.5px, -67.5px) scale(0.65); opacity: 1; }
+    70.4% { transform: translate(-13.5px, -93.5px) scale(0.65); opacity: 1; }
+    75.2% { transform: translate(-12px, -111.5px) scale(0.62); opacity: 0; }
+    100% { transform: translate(-12px, -111.5px) scale(0.62); opacity: 0; }
+  }
+  @keyframes tomando-c3 {
+    0% { transform: translate(0px, 0px) scale(0.1); opacity: 0; }
+    64.8% { transform: translate(0px, 0px) scale(0.15); opacity: 0; }
+    67.2% { transform: translate(-3px, -10px) scale(0.41); opacity: 1; }
+    70.4% { transform: translate(-7px, -23px) scale(0.53); opacity: 1; }
+    73.6% { transform: translate(-9.5px, -36px) scale(0.69); opacity: 1; }
+    76.8% { transform: translate(-9px, -49px) scale(0.72); opacity: 1; }
+    81.6% { transform: translate(-3.5px, -69px) scale(0.74); opacity: 1; }
+    86.4% { transform: translate(3px, -88px) scale(0.72); opacity: 1; }
+    89.6% { transform: translate(5.5px, -101px) scale(0.72); opacity: 1; }
+    92.8% { transform: translate(8.5px, -115px) scale(0.65); opacity: 0; }
+    100% { transform: translate(8.5px, -115px) scale(0.65); opacity: 0; }
+  }
+  @keyframes tomando-c4 {
+    0% { transform: translate(0px, 0px) scale(0.1); opacity: 0; }
+    56.8% { transform: translate(0px, 0px) scale(0.12); opacity: 0; }
+    57.6% { transform: translate(0px, -3px) scale(0.28); opacity: 1; }
+    60.8% { transform: translate(-3.5px, -16px) scale(0.33); opacity: 1; }
+    64% { transform: translate(-8px, -29.5px) scale(0.44); opacity: 1; }
+    68.8% { transform: translate(-14px, -49px) scale(0.54); opacity: 1; }
+    73.6% { transform: translate(-15px, -68.5px) scale(0.53); opacity: 1; }
+    78.4% { transform: translate(-10.5px, -88px) scale(0.53); opacity: 1; }
+    81.6% { transform: translate(-6px, -101px) scale(0.54); opacity: 1; }
+    84% { transform: translate(-3px, -112.5px) scale(0.5); opacity: 0; }
+    100% { transform: translate(-3px, -112.5px) scale(0.5); opacity: 0; }
+  }
+  @keyframes tomando-c5 {
+    0% { transform: translate(0px, 0px) scale(0.1); opacity: 0; }
+    69.6% { transform: translate(0px, 0px) scale(0.12); opacity: 0; }
+    72% { transform: translate(-1.5px, -10px) scale(0.31); opacity: 1; }
+    75.2% { transform: translate(-2px, -23px) scale(0.41); opacity: 1; }
+    78.4% { transform: translate(0.5px, -36px) scale(0.53); opacity: 1; }
+    83.2% { transform: translate(7px, -55.5px) scale(0.57); opacity: 1; }
+    88% { transform: translate(13px, -75px) scale(0.57); opacity: 1; }
+    92.8% { transform: translate(13.5px, -95px) scale(0.57); opacity: 1; }
+    96% { transform: translate(12px, -112.5px) scale(0.5); opacity: 0; }
+    100% { transform: translate(12px, -112.5px) scale(0.5); opacity: 0; }
+  }
+}

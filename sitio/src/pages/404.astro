@@ -1,0 +1,15 @@
+---
+import Layout from '~/layouts/Layout.astro';
+import { getHomePermalink } from '~/utils/permalinks';
+---
+
+<Layout metadata={{ title: 'Página no encontrada · Black Cheladas', robots: { index: false } }}>
+  <main id="contenido" class="flex-1 grid place-items-center bg-brand text-white px-6 py-24 text-center">
+    <div class="max-w-md">
+      <h1 class="font-display text-8xl">404</h1>
+      <p class="mt-4 text-2xl font-extrabold">Esta página no existe</p>
+      <p class="mt-2 text-lg">Pero tu michelada sí te está esperando.</p>
+      <a href={getHomePermalink()} class="btn mt-8">Volver al inicio</a>
+    </div>
+  </main>
+</Layout>

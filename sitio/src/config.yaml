@@ -1,0 +1,61 @@
+site:
+  name: Black Cheladas
+  site: 'https://blackcheladas.vercel.app'
+  base: '/'
+  trailingSlash: false
+
+# Default SEO metadata
+metadata:
+  title:
+    default: 'Black Cheladas · Bases para micheladas en Manta'
+    template: '%s'
+  description: 'Black Cheladas: bases para micheladas listas en un sobre, hechas en Manta. Elige tu sabor (Tomate, Pepino o Maracuyá), pide por WhatsApp y prepara tu michelada en casa en segundos.'
+  robots:
+    index: true
+    follow: true
+  openGraph:
+    site_name: Black Cheladas
+    images:
+      - url: '~/assets/images/default.png'
+        width: 1200
+        height: 630
+    type: website
+
+i18n:
+  language: es
+  textDirection: ltr
+
+apps:
+  blog:
+    isEnabled: false
+    postsPerPage: 8
+    post:
+      isEnabled: false
+      permalink: '/%slug%'
+      robots:
+        index: false
+    list:
+      isEnabled: false
+      pathname: 'blog'
+      robots:
+        index: false
+    category:
+      isEnabled: false
+      pathname: 'category'
+      robots:
+        index: false
+    tag:
+      isEnabled: false
+      pathname: 'tag'
+      robots:
+        index: false
+    isRelatedPostsEnabled: false
+    relatedPostsCount: 4
+
+analytics:
+  vendors:
+    googleAnalytics:
+      id: null
+
+ui:
+  theme: 'light:only'

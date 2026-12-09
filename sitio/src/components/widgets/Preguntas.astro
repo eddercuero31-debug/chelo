@@ -1,0 +1,53 @@
+---
+import { Icon } from 'astro-icon/components';
+import { tienda, preguntas } from '~/data/tienda';
+
+const waUrl = `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent('¡Hola Black Cheladas! Tengo una pregunta:')}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: preguntas.map((q) => ({
+    '@type': 'Question',
+    name: q.p,
+    acceptedAnswer: { '@type': 'Answer', text: q.r },
+  })),
+};
+---
+
+<section id="preguntas" class="relative bg-crema text-tinta scroll-mt-16">
+  <div class="mx-auto max-w-3xl px-4 md:px-6 py-14 md:py-20">
+    <div class="text-center mb-10 md:mb-12" data-reveal>
+      <p class="font-extrabold uppercase tracking-widest text-sm text-vino">Resolvemos tus dudas</p>
+      <h2 class="font-display text-4xl md:text-5xl text-vino-dark mt-1">Preguntas frecuentes</h2>
+    </div>
+
+    <div class="grid gap-3" data-reveal-stagger>
+      {
+        preguntas.map((q) => (
+          <details data-reveal class="faq-item rounded-2xl border-[3px] border-tinta bg-white shadow-[0_4px_0_0_#020304]">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden px-5 py-4 min-h-14 font-display text-xl md:text-2xl leading-snug text-vino">
+              <span>{q.p}</span>
+              <span class="faq-icono grid place-items-center shrink-0 w-9 h-9 rounded-full border-2 border-tinta bg-maracuya text-tinta" aria-hidden="true">
+                <Icon name="tabler:plus" class="w-5 h-5" />
+              </span>
+            </summary>
+            <div class="faq-resp px-5 pb-5 font-semibold text-muted leading-relaxed">
+              <p>{q.r}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+
+    <div class="mt-10 text-center" data-reveal>
+      <p class="font-bold text-vino-dark mb-3">¿Otra duda?</p>
+      <a href={waUrl} target="_blank" rel="noopener noreferrer" class="btn-primary text-lg px-8 py-4">
+        <Icon name="tabler:brand-whatsapp" class="w-6 h-6" aria-hidden="true" />
+        Escríbenos por WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</section>

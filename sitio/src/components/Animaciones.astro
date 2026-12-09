@@ -1,0 +1,171 @@
+---
+// Script mínimo de animaciones: aparición al scroll, header compacto, parallax de Chelo y pop de chips.
+---
+
+<script>
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Aparición al hacer scroll (una sola vez) ----------
+  document.querySelectorAll<HTMLElement>('[data-reveal-stagger]').forEach((padre) => {
+    const paso = Number(padre.dataset.revealStagger) || 90;
+    Array.from(padre.children)
+      .filter((h): h is HTMLElement => h instanceof HTMLElement && h.hasAttribute('data-reveal'))
+      .forEach((h, i) => h.style.setProperty('--reveal-delay', `${i * paso}ms`));
+  });
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach((el) => el.classList.add('is-revealed'));
+  } else {
+    const io = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((en) => {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('is-revealed');
+          io.unobserve(en.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+    );
+    items.forEach((el) => io.observe(el));
+  }
+  root.dataset.revealReady = '1';
+
+  // ---------- Header: sombra al pasar la portada ----------
+  const header = document.getElementById('header');
+  const hero = document.getElementById('inicio');
+  if (header) {
+    let tick = false;
+    const medir = () => {
+      tick = false;
+      const umbral = hero ? hero.offsetHeight * 0.6 : 80;
+      header.classList.toggle('is-scrolled', window.scrollY > umbral);
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!tick) {
+          tick = true;
+          requestAnimationFrame(medir);
+        }
+      },
+      { passive: true }
+    );
+    medir();
+  }
+
+  // ---------- Parallax leve de Chelo (solo ratón/puntero fino) ----------
+  const chelo = document.querySelector<HTMLElement>('.hero-chelo');
+  if (hero && chelo && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let raf = 0;
+    hero.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = hero.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        chelo.style.setProperty('--px', `${(-nx * 16).toFixed(1)}px`);
+        chelo.style.setProperty('--py', `${(-ny * 16).toFixed(1)}px`);
+      });
+    });
+    hero.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(raf);
+      chelo.style.removeProperty('--px');
+      chelo.style.removeProperty('--py');
+    });
+  }
+
+  // ---------- Tarjeta de producto: burbujas de sabor ----------
+  const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+  const burbujas = (card: HTMLElement) => {
+    if (reduce || !('animate' in HTMLElement.prototype)) return;
+    const zona = card.querySelector<HTMLElement>('.burbujas');
+    if (!zona || zona.childElementCount > 10) return; // no acumular nodos
+    const alto = zona.clientHeight || 120;
+    const n = 6 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement('span');
+      const d = rnd(6, 14);
+      if (Math.random() < 0.5) b.className = 'b2';
+      b.style.cssText = `left:${rnd(4, 94).toFixed(1)}%;width:${d.toFixed(1)}px;height:${d.toFixed(1)}px`;
+      zona.appendChild(b);
+      const dx = rnd(-22, 22);
+      const anim = b.animate(
+        [
+          { opacity: 0, transform: 'translate(0,0) scale(0.6)' },
+          { opacity: 1, offset: 0.15 },
+          { opacity: 0, transform: `translate(${dx.toFixed(1)}px,${-(alto + 30)}px) scale(1)` },
+        ],
+        { duration: rnd(1200, 1800), delay: rnd(0, 450), easing: 'ease-out', fill: 'both' }
+      );
+      anim.onfinish = () => b.remove();
+      anim.oncancel = () => b.remove();
+    }
+  };
+  if (matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll<HTMLElement>('.producto').forEach((card) => {
+      let ultimo = 0;
+      card.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || performance.now() - ultimo < 2200) return;
+        ultimo = performance.now();
+        burbujas(card);
+      });
+    });
+  }
+
+  // ---------- Vaso de michelada: secuencia en 4 fases ----------
+  const vaso = document.querySelector<SVGElement>('[data-vaso]');
+  const replay = document.querySelector<HTMLButtonElement>('[data-vaso-replay]');
+  if (vaso && !reduce) {
+    const pasos = Array.from(document.querySelectorAll<HTMLElement>('.pasos > li'));
+    let timers: number[] = [];
+    const marcar = (i: number) => pasos.forEach((li, k) => li.classList.toggle('paso-activo', k === i));
+    const reproducir = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      vaso.classList.remove('is-play');
+      void vaso.getBoundingClientRect();
+      vaso.classList.add('is-play');
+      [0, 1000, 1700, 2900].forEach((t, i) => timers.push(window.setTimeout(() => marcar(i), t)));
+      timers.push(window.setTimeout(() => marcar(-1), 4300));
+    };
+    if (replay) {
+      replay.hidden = false;
+      replay.addEventListener('click', reproducir);
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entradas) => {
+          if (!entradas.some((en) => en.isIntersecting)) return;
+          io.disconnect();
+          reproducir();
+        },
+        { threshold: 0.6 }
+      );
+      io.observe(vaso);
+    } else {
+      reproducir();
+    }
+  }
+
+  // ---------- Pop en chips de sabor + color del sabor en la tarjeta ----------
+  document.addEventListener('change', (e) => {
+    const input = e.target as HTMLElement;
+    if (!input.matches('.chip input')) return;
+    const card = input.closest<HTMLElement>('.producto');
+    const d = (input as HTMLInputElement).dataset;
+    if (card && d.sabor) {
+      card.style.setProperty('--sabor', d.sabor);
+      card.style.setProperty('--sa', d.sa ?? '');
+      card.style.setProperty('--sb', d.sb ?? '');
+      burbujas(card);
+    }
+    const chip = input.nextElementSibling as HTMLElement | null;
+    if (!chip) return;
+    chip.classList.remove('chip-pop');
+    void chip.offsetWidth;
+    chip.classList.add('chip-pop');
+    chip.addEventListener('animationend', () => chip.classList.remove('chip-pop'), { once: true });
+  });
+</script>

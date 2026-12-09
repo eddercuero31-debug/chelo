@@ -1,0 +1,32 @@
+---
+import { Icon } from 'astro-icon/components';
+---
+
+<section id="mision" class="relative bg-arena scroll-mt-16">
+  <div class="mx-auto max-w-7xl px-4 md:px-6 py-14 md:py-20">
+    <div class="text-center max-w-2xl mx-auto mb-10 md:mb-14" data-reveal>
+      <p class="font-extrabold uppercase tracking-widest text-sm text-brand">Quiénes somos</p>
+      <h2 class="font-display text-4xl md:text-5xl text-vino-dark mt-1">Misión y visión</h2>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2" data-reveal-stagger>
+      <article data-reveal class="rounded-3xl bg-white border-[3px] border-tinta p-6 md:p-8 shadow-sticker">
+        <Icon name="tabler:target-arrow" class="w-10 h-10 text-brand" aria-hidden="true" />
+        <h3 class="font-display text-3xl text-vino-dark mt-3">Misión</h3>
+        <p class="mt-3 text-lg leading-relaxed">
+          Hacer que preparar una buena michelada sea tan fácil como abrir un sobre. Creamos bases listas, ricas y a
+          precio justo para que los jóvenes de Manta disfruten sus planes en casa con los panas, sin pagar
+          sobreprecios ni tener que conseguir cada ingrediente por separado.
+        </p>
+      </article>
+      <article data-reveal class="rounded-3xl bg-white border-[3px] border-tinta p-6 md:p-8 shadow-sticker">
+        <Icon name="tabler:eye" class="w-10 h-10 text-brand" aria-hidden="true" />
+        <h3 class="font-display text-3xl text-vino-dark mt-3">Visión</h3>
+        <p class="mt-3 text-lg leading-relaxed">
+          Ser la marca de micheladas para preparar en casa que lleve el sabor y la cultura de Manta a todo el Ecuador
+          y al mundo, con Chelo, nuestro mono aullador de Pacoche, como embajador.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>

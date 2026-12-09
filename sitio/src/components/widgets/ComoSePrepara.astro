@@ -1,0 +1,165 @@
+---
+import { Icon } from 'astro-icon/components';
+
+const pasos = [
+  { icono: 'tabler:snowflake', titulo: 'Hielo al vaso', texto: 'Llena tu vaso con hielo.' },
+  { icono: 'tabler:scissors', titulo: 'Abre el sobre', texto: 'Echa el sobre de 50 ml en el vaso.' },
+  { icono: 'tabler:beer', titulo: 'Completa con cerveza', texto: 'Agrega tu cerveza favorita bien fría (330 ml).' },
+  { icono: 'tabler:glass-full', titulo: 'Mezcla y disfruta', texto: 'Revuelve suave y disfruta con los panas.' },
+];
+---
+
+<section id="como-se-prepara" class="relative bg-vino-dark text-white scroll-mt-16 on-red">
+  <div class="mx-auto max-w-7xl px-4 md:px-6 py-14 md:py-20">
+    <div class="text-center max-w-2xl mx-auto mb-10 md:mb-14" data-reveal>
+      <p class="font-extrabold uppercase tracking-widest text-sm text-maracuya">En 4 pasos</p>
+      <h2 class="font-display text-4xl md:text-5xl mt-1">Cómo se prepara</h2>
+      <p class="mt-3 text-lg text-white/90">Un sobre, tu cerveza y hielo. Nada más.</p>
+    </div>
+
+    <!-- Vaso que se llena en 4 fases (una por paso). Sin JS o con "reducir movimiento": vaso lleno estático. -->
+    <div class="vaso-wrap mb-12 md:mb-14 flex flex-col items-center gap-4" data-reveal>
+      <svg
+        class="vaso h-[220px] md:h-[300px] w-auto aspect-[200/280] overflow-visible"
+        viewBox="0 -24 200 280"
+        width="200"
+        height="280"
+        role="img"
+        aria-label="Vaso de michelada preparada con hielo, base Black Cheladas y cerveza"
+        data-vaso
+      >
+        <defs>
+          <clipPath id="vaso-interior">
+            <path d="M47 44 L153 44 L140 228 Q139 236 131 236 L69 236 Q61 236 60 228 Z"></path>
+          </clipPath>
+          <linearGradient id="vaso-cerveza" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F2B632"></stop>
+            <stop offset="0.55" stop-color="#E89604"></stop>
+            <stop offset="1" stop-color="#D98300"></stop>
+          </linearGradient>
+          <linearGradient id="vaso-difumina" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#D11718" stop-opacity="0.95"></stop>
+            <stop offset="0.5" stop-color="#C4440E" stop-opacity="0.6"></stop>
+            <stop offset="1" stop-color="#D11718" stop-opacity="0"></stop>
+          </linearGradient>
+          <linearGradient id="vaso-raya" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24" spreadMethod="repeat">
+            <stop offset="0" stop-color="#D11718"></stop>
+            <stop offset="0.5" stop-color="#D11718"></stop>
+            <stop offset="0.5" stop-color="#FBF6EE"></stop>
+            <stop offset="1" stop-color="#FBF6EE"></stop>
+          </linearGradient>
+          <g id="vaso-espuma-forma">
+            <circle cx="62" cy="40" r="15"></circle>
+            <circle cx="84" cy="30" r="18"></circle>
+            <circle cx="110" cy="29" r="19"></circle>
+            <circle cx="135" cy="38" r="16"></circle>
+            <circle cx="100" cy="42" r="16"></circle>
+          </g>
+        </defs>
+
+        <!-- Fondo tipo sticker -->
+        <circle cx="100" cy="130" r="98" fill="#F4D4AB" stroke="#020304" stroke-width="5"></circle>
+
+        <!-- Interior del vaso -->
+        <path d="M47 44 L153 44 L140 228 Q139 236 131 236 L69 236 Q61 236 60 228 Z" fill="#ffffff" fill-opacity="0.55"></path>
+        <g clip-path="url(#vaso-interior)">
+          <rect class="v-cerveza" x="40" y="44" width="120" height="196" fill="url(#vaso-cerveza)"></rect>
+          <rect class="v-rojo" x="40" y="44" width="120" height="196" fill="#D11718"></rect>
+          <rect class="v-difumina" x="40" y="44" width="120" height="196" fill="url(#vaso-difumina)"></rect>
+          <g class="v-burbujas" fill="#FFFFFF" fill-opacity="0.75">
+            <circle class="v-burb" style="--d:0ms;--x:-6px" cx="76" cy="222" r="3.5"></circle>
+            <circle class="v-burb" style="--d:260ms;--x:5px" cx="94" cy="226" r="2.5"></circle>
+            <circle class="v-burb" style="--d:120ms;--x:-4px" cx="108" cy="222" r="4"></circle>
+            <circle class="v-burb" style="--d:520ms;--x:6px" cx="124" cy="226" r="3"></circle>
+            <circle class="v-burb" style="--d:380ms;--x:-5px" cx="86" cy="218" r="2.5"></circle>
+            <circle class="v-burb" style="--d:640ms;--x:4px" cx="116" cy="218" r="3"></circle>
+          </g>
+        </g>
+
+        <!-- Hielo -->
+        <g fill="#FFFFFF" fill-opacity="0.6" stroke="#020304" stroke-width="3" stroke-linejoin="round">
+          <g class="v-hielo" style="--d:0ms"><rect x="66" y="192" width="28" height="28" rx="6" transform="rotate(-12 80 206)"></rect></g>
+          <g class="v-hielo" style="--d:140ms"><rect x="100" y="184" width="28" height="28" rx="6" transform="rotate(14 114 198)"></rect></g>
+          <g class="v-hielo" style="--d:280ms"><rect x="78" y="154" width="27" height="27" rx="6" transform="rotate(8 91 167)"></rect></g>
+          <g class="v-hielo" style="--d:420ms"><rect x="108" y="146" width="26" height="26" rx="6" transform="rotate(-10 121 159)"></rect></g>
+        </g>
+
+        <!-- Pajita -->
+        <g transform="rotate(12 95 215)">
+          <g class="v-pajita">
+            <rect x="90.5" y="-14" width="9" height="229" rx="3" fill="url(#vaso-raya)" stroke="#020304" stroke-width="3"></rect>
+          </g>
+        </g>
+
+        <!-- Contorno del vaso + brillo -->
+        <path
+          d="M38 38 L162 38 L146 232 Q145 246 132 246 L68 246 Q55 246 54 232 Z"
+          fill="none"
+          stroke="#020304"
+          stroke-width="7"
+          stroke-linejoin="round"
+        ></path>
+        <path d="M58 66 L66 196" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="5" stroke-linecap="round" fill="none"></path>
+
+        <!-- Borde escarchado con chile -->
+        <g>
+          <rect x="33" y="30" width="134" height="13" rx="6" fill="#D11718" stroke="#020304" stroke-width="4"></rect>
+          <g fill="#FFFFFF">
+            <circle cx="42" cy="36" r="2"></circle><circle cx="54" cy="38" r="1.8"></circle><circle cx="146" cy="36" r="2"></circle>
+            <circle cx="158" cy="38" r="1.8"></circle><circle cx="150" cy="40" r="1.4"></circle><circle cx="46" cy="40" r="1.4"></circle>
+          </g>
+        </g>
+
+        <!-- Espuma que rebosa -->
+        <g class="v-espuma">
+          <use href="#vaso-espuma-forma" fill="none" stroke="#020304" stroke-width="9" stroke-linejoin="round"></use>
+          <g class="v-goteo">
+            <path d="M138 40 Q150 40 150 52 L150 66 Q150 74 143 74 Q136 74 136 66 L136 50 Z" fill="#FBF6EE" stroke="#020304" stroke-width="4" stroke-linejoin="round"></path>
+          </g>
+          <use href="#vaso-espuma-forma" fill="#FBF6EE"></use>
+          <g fill="#FFFFFF"><circle cx="78" cy="26" r="3"></circle><circle cx="116" cy="22" r="2.4"></circle><circle cx="58" cy="36" r="2"></circle></g>
+        </g>
+
+        <!-- Destello + check -->
+        <g class="v-brillo" fill="#E89604" stroke="#020304" stroke-width="2" stroke-linejoin="round">
+          <g transform="translate(160 6)"><g class="v-estrella" style="--d:0ms"><path d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z"></path></g></g>
+          <g transform="translate(34 14)"><g class="v-estrella" style="--d:180ms"><path d="M0 -8 L2.2 -2.2 L8 0 L2.2 2.2 L0 8 L-2.2 2.2 L-8 0 L-2.2 -2.2 Z"></path></g></g>
+        </g>
+        <g transform="translate(168 218)">
+          <g class="v-check">
+            <circle r="16" fill="#4CB26B" stroke="#020304" stroke-width="4"></circle>
+            <path d="M-7 0 L-2 5.5 L8 -5" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+        </g>
+      </svg>
+
+      <button type="button" data-vaso-replay hidden class="btn text-sm py-2 px-4" aria-label="Ver de nuevo cómo se llena el vaso">
+        <Icon name="tabler:reload" class="w-4 h-4" aria-hidden="true" />
+        Ver de nuevo
+      </button>
+    </div>
+
+    <ol class="pasos grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal-stagger>
+      {
+        pasos.map((p, i) => (
+          <li data-reveal class="relative rounded-3xl bg-crema text-tinta border-[3px] border-tinta p-6 pt-9 shadow-[0_4px_0_0_#020304]">
+            <span class="paso-num absolute -top-5 left-5 grid place-items-center w-11 h-11 rounded-full bg-maracuya text-tinta border-[3px] border-tinta font-display text-2xl">
+              {i + 1}
+            </span>
+            <Icon name={p.icono} class="w-10 h-10 text-brand" aria-hidden="true" />
+            <h3 class="font-display text-2xl text-vino-dark mt-3 leading-tight">{p.titulo}</h3>
+            <p class="mt-1 font-semibold text-muted">{p.texto}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div data-reveal class="mt-10 mx-auto max-w-3xl rounded-2xl border-2 border-white/30 bg-white/10 p-5 flex gap-4 items-start">
+      <Icon name="tabler:temperature" class="w-8 h-8 shrink-0 text-maracuya" aria-hidden="true" />
+      <p class="font-semibold">
+        <strong class="font-extrabold">Guárdalos refrigerados entre 4 °C y 8 °C.</strong> No los congeles. La
+        michelada se prepara con cerveza, así que es solo para mayores de 18 años.
+      </p>
+    </div>
+  </div>
+</section>

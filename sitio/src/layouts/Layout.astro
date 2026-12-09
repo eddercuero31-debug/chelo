@@ -1,0 +1,52 @@
+---
+import '~/assets/styles/tailwind.css';
+
+import { Font } from 'astro:assets';
+
+import { I18N } from 'astrowind:config';
+
+import CommonMeta from '~/components/common/CommonMeta.astro';
+import Favicons from '~/components/Favicons.astro';
+import CustomStyles from '~/components/CustomStyles.astro';
+import Metadata from '~/components/common/Metadata.astro';
+import Animaciones from '~/components/Animaciones.astro';
+
+import type { MetaData as MetaDataType } from '~/types';
+
+export interface Props {
+  metadata?: MetaDataType;
+}
+
+const { metadata = {} } = Astro.props;
+const { language, textDirection } = I18N;
+---
+
+<!doctype html>
+<html lang={language} dir={textDirection}>
+  <head>
+    <CommonMeta />
+    <Favicons />
+    <Font cssVariable="--font-montserrat" preload />
+    <Font cssVariable="--font-lilita" preload />
+    <CustomStyles />
+    <Metadata {...metadata} />
+    <slot name="head" />
+    <script is:inline>
+      // Activa los estados iniciales de animación solo si hay JS (sin JS el contenido se ve siempre).
+      document.documentElement.classList.add('js');
+      setTimeout(function () {
+        if (!document.documentElement.dataset.revealReady) document.documentElement.classList.remove('js');
+      }, 4000);
+    </script>
+  </head>
+
+  <body class="antialiased text-default bg-page min-h-screen flex flex-col font-sans">
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-tinta focus:px-4 focus:py-2 focus:rounded-lg focus:font-bold"
+      >Saltar al contenido</a
+    >
+    <slot />
+    <Animaciones />
+  </body>
+</html>

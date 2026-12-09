@@ -1,0 +1,27 @@
+---
+// Fonts come from Astro's native Fonts API (see `fonts` in astro.config.ts and <Font /> in Layout.astro):
+//   --font-montserrat (texto)  y  --font-lilita (títulos, tipo cartoon a juego con el wordmark).
+// Colour tokens live in src/assets/styles/tailwind.css (@theme).
+---
+
+<style is:inline>
+  :root {
+    --aw-font-sans: var(--font-montserrat);
+    --aw-font-serif: var(--font-montserrat);
+    --aw-font-heading: var(--font-lilita);
+
+    --aw-color-primary: #d11718;
+    --aw-color-secondary: #a91012;
+    --aw-color-accent: #e89604;
+
+    --aw-color-text-heading: #5e1216;
+    --aw-color-text-default: #020304;
+    --aw-color-text-muted: #4a3a36;
+    --aw-color-bg-page: #fbf6ee;
+    --aw-color-bg-page-dark: #5e1216;
+  }
+  ::selection {
+    background-color: #f4d4ab;
+    color: #020304;
+  }
+</style>

@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+
+/* shadcn/ui-compatible tokens derived from the --aw-* variables (template). */
+@import './shadcn.css';
+
+/* Animaciones de Black Cheladas (usa los tokens de movimiento de abajo). */
+@import './animaciones.css';
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ---- Paleta Black Cheladas (fuente: logo edder.ai / ESPECIFICACION.md) ---- */
+  --color-brand: #d11718; /* tomate / fondo principal */
+  --color-brand-dark: #a91012; /* hover del rojo */
+  --color-pepino: #4cb26b;
+  --color-maracuya: #e89604;
+  --color-vino: #751521; /* títulos */
+  --color-vino-dark: #5e1216; /* títulos / fondos oscuros */
+  --color-crema: #fbf6ee;
+  --color-arena: #f4d4ab;
+  --color-tostado: #c4a378;
+  --color-tinta: #020304; /* texto */
+  --color-azul-neg: #2b3d91; /* solo logo en negativo */
+
+  /* Mapeo a los tokens de la plantilla */
+  --color-primary: #d11718;
+  --color-secondary: #a91012;
+  --color-accent: #e89604;
+  --color-heading: #5e1216;
+  --color-default: #020304;
+  --color-muted: #4a3a36;
+  --color-link: #a91012;
+
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-lilita), Impact, ui-sans-serif, sans-serif;
+  --font-display: var(--font-lilita), Impact, ui-sans-serif, sans-serif;
+
+  --shadow-sticker: 0 4px 0 0 #020304;
+  --shadow-sticker-sm: 0 3px 0 0 #020304;
+}
+
+@utility font-display {
+  font-family: var(--font-lilita), Impact, ui-sans-serif, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+@utility bg-page {
+  background-color: #fbf6ee;
+}
+
+@utility text-page {
+  color: #020304;
+}
+
+@utility text-muted {
+  color: var(--aw-color-text-muted);
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-tinta bg-white font-extrabold text-center text-base leading-snug text-tinta transition py-3 px-6 md:px-8 duration-150 cursor-pointer shadow-sticker-sm hover:translate-y-[1px] hover:shadow-[0_2px_0_0_#020304] active:translate-y-[3px] active:shadow-none;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand text-white hover:bg-brand-dark;
+}
+
+@utility btn-secondary {
+  @apply btn;
+}
+
+@utility btn-tertiary {
+  @apply btn border-none shadow-none text-muted hover:text-tinta;
+}
+
+/* Foco visible en todo el sitio */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #020304;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #e89604;
+  border-radius: 0.5rem;
+}
+.on-red :where(a, button, input, select, textarea):focus-visible {
+  outline-color: #ffffff;
+  box-shadow: 0 0 0 6px #020304;
+}
+
+/* ---- Tokens de movimiento (curvas y duraciones) ---- */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* entradas */
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0); /* salidas */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebote con overshoot */
+  --ease-soft: ease-in-out; /* flotados */
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-panel: 250ms;
+  --dur-mid: 300ms;
+  --dur-reveal: 500ms;
+  --dur-pop: 600ms;
+  --dur-fly: 600ms;
+  --dur-tomando: 5s; /* bucle de Chelo tomando (Contacto) */
+  --stagger: 90ms;
+  --stagger-word: 60ms;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[astro-icon].icon-light > * {
+  stroke-width: 1.2;
+}
+[astro-icon].icon-bold > * {
+  stroke-width: 2.4;
+}
